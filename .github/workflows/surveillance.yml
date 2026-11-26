@@ -26,9 +26,10 @@ jobs:
           # Trois essais espacés : une seconde de lenteur ne déclenche pas d'alerte.
           verifie() { # nom, adresse, codes acceptés (regex)
             for essai in 1 2 3; do
-              code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$2" || true)
+              res=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 20 "$2" || true)
+              code=${res%% *}
               if [[ "$code" =~ $3 ]]; then echo "OK   $1 ($code)"; return 0; fi
-              echo "...  $1 : réponse $code, nouvel essai"; sleep 20
+              echo "...  $1 : réponse $res, nouvel essai"; sleep 20
             done
             echo "::error::PANNE : $1 ne répond pas correctement (dernier code $code)"
             return 1
