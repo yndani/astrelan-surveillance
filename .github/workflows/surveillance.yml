@@ -26,7 +26,9 @@ jobs:
           # Trois essais espacés : une seconde de lenteur ne déclenche pas d'alerte.
           verifie() { # nom, adresse, codes acceptés (regex)
             for essai in 1 2 3; do
-              res=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 20 "$2" || true)
+              # Le réseau de Hostinger renvoie d'abord les robots vers la même page avec un cookie (307) :
+              # on garde le cookie et on suit la redirection, comme un navigateur.
+              res=$(curl -s -L --max-redirs 5 -c /tmp/biscuits -b /tmp/biscuits -A "Mozilla/5.0 (surveillance ASTRELAN)"                 -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 25 "$2" || true)
               code=${res%% *}
               if [[ "$code" =~ $3 ]]; then echo "OK   $1 ($code)"; return 0; fi
               echo "...  $1 : réponse $res, nouvel essai"; sleep 20
