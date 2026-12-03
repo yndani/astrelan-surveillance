@@ -1,6 +1,7 @@
-# Surveillance d'astrelan.com
+# Surveillance du cockpit ASTRELAN (astrion.astrelan.fr)
 
-Toutes les 5 minutes, GitHub vérifie que le cockpit, l'espace client, le serveur et la base Supabase répondent.
+Toutes les 5 minutes, GitHub vérifie que le cockpit, l'espace client, le serveur et la base Supabase répondent,
+et que l'ancienne adresse astrelan.com mène toujours au cockpit.
 En cas de panne, le contrôle échoue et GitHub envoie un e-mail au propriétaire du dépôt.
 
 - Aucun secret : seules des adresses publiques sont appelées.
