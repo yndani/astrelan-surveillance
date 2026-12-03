@@ -45,6 +45,25 @@ jobs:
           verifie "Ancienne adresse astrelan.com" "https://astrelan.com/espace" '^200$' || panne=1
           # Base Supabase : sans clé, elle répond 401 quand elle tourne (en pause ou en panne : autre code).
           verifie "Base Supabase" "https://ahebgxthezpubvywbrxf.supabase.co/auth/v1/health" '^(200|401)$' || panne=1
+          # Site public (copie du site Framer chez Hostinger).
+          verifie "Site www.astrelan.fr" "https://www.astrelan.fr/" '^200$' || panne=1
+          # Mise à jour automatique du site depuis Framer : une tâche planifiée chez Hostinger passe toutes
+          # les 5 minutes et note la date de son dernier passage réussi. Date trop ancienne (plus de
+          # 90 minutes) : l'automate est arrêté ou en erreur. « pause » : gel voulu, pas d'alerte.
+          automate() {
+            for essai in 1 2 3; do
+              etat=$(curl -s -L --max-redirs 5 -c /tmp/biscuits -b /tmp/biscuits -A "Mozilla/5.0 (surveillance ASTRELAN)" \
+                --max-time 25 "https://www.astrelan.fr/_astrelan/etat.txt" || true)
+              age=$(echo "$etat" | jq -r 'if .resultat == "pause" then 0 else ((now - (.controle | sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601)) / 60 | floor) end' 2>/dev/null || true)
+              if [[ "$age" =~ ^[0-9]+$ ]] && [ "$age" -le 90 ]; then
+                echo "OK   Mise à jour automatique du site (dernier passage réussi il y a $age min)"; return 0
+              fi
+              echo "...  Mise à jour automatique : état « ${etat:0:160} », nouvel essai"; sleep 20
+            done
+            echo "::error::PANNE : la mise à jour automatique du site depuis Framer ne passe plus (état : ${etat:0:200})"
+            return 1
+          }
+          automate || panne=1
           exit $panne
 
       # GitHub coupe les tâches planifiées d'un dépôt public sans activité depuis 60 jours :
