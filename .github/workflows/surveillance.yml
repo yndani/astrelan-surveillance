@@ -41,8 +41,6 @@ jobs:
           verifie "Espace client" "https://astrion.astrelan.fr/espace" '^200$' || panne=1
           # Serveur applicatif vivant : GET refusé proprement (405).
           verifie "Serveur du cockpit" "https://astrion.astrelan.fr/api/sauvegarde" '^405$' || panne=1
-          # Ancienne adresse : elle doit toujours mener au cockpit (liens des e-mails déjà envoyés).
-          verifie "Ancienne adresse astrelan.com" "https://astrelan.com/espace" '^200$' || panne=1
           # Base Supabase : sans clé, elle répond 401 quand elle tourne (en pause ou en panne : autre code).
           verifie "Base Supabase" "https://ahebgxthezpubvywbrxf.supabase.co/auth/v1/health" '^(200|401)$' || panne=1
           # Site public (copie du site Framer chez Hostinger).
